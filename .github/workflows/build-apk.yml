@@ -67,6 +67,26 @@ jobs:
           echo "### Signing Key Fingerprint (SHA-1)" >> "$GITHUB_STEP_SUMMARY"
           echo "\`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Check required project files
+        run: |
+          echo "### Project Files Check" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f app/google-services.json ]; then
+            echo "- \`app/google-services.json\`: FOUND" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- \`app/google-services.json\`: **MISSING** (this causes default_web_client_id compile failure!)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          for f in \
+            app/src/main/res/values/firebase_applet_config.xml \
+            app/src/main/res/drawable/img_auth_hero_1798296191628.jpg \
+            app/src/main/res/drawable/img_tutor_header_1798296192420.jpg \
+            app/src/main/res/font/inter.ttf \
+            app/src/main/res/font/jetbrains_mono.ttf \
+            app/src/main/res/font/space_grotesk.ttf; do
+            if [ ! -f "$f" ]; then
+              echo "- \`$f\`: **MISSING**" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
       - name: Ensure Gradle wrapper is executable
         run: |
           chmod +x ./gradlew
@@ -77,12 +97,13 @@ jobs:
           set -o pipefail
           if ! ./gradlew :app:assembleDebug \
             --no-daemon \
-            --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=2 2>&1 | tee gradle-build.log; then
-            echo "### Build Error Tail" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Exact Build Errors" >> "$GITHUB_STEP_SUMMARY"
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 80 gradle-build.log >> "$GITHUB_STEP_SUMMARY"
+            grep -E "FAILED|FAILURE:|What went wrong|e: |Unresolved|OutOfMemory|ERROR:|Exception|Caused by:" gradle-build.log | head -n 50 >> "$GITHUB_STEP_SUMMARY" || true
+            echo "--- LAST 30 LINES ---" >> "$GITHUB_STEP_SUMMARY"
+            tail -n 30 gradle-build.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
