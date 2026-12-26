@@ -1,0 +1,6 @@
+{
+  "name": "StudyOS",
+  "description": "AI-powered personal study operating system for JEE Main, JEE Advanced, MHT-CET, and Maharashtra HSC Board.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

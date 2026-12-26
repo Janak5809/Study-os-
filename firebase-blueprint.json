@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student preferences, target exams, daily capacity, and streak state.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "Student display name (1..80 chars)." },
+        "targetExams": { "type": "array", "description": "Selected exam identifiers (up to 4)." },
+        "examDates": { "type": "object", "description": "Map of exam key to ISO date string." },
+        "dailyTargetHours": { "type": "number", "description": "Available daily study hours (0.5..16)." },
+        "breakMinutes": { "type": "integer", "description": "Default break duration in minutes (5..60)." },
+        "onboardingDone": { "type": "boolean", "description": "Whether onboarding has been completed." },
+        "darkThemeEnabled": { "type": "boolean", "description": "Whether dark mode is active." },
+        "streakDays": { "type": "integer", "description": "Current consecutive study streak." },
+        "lastActiveDate": { "type": "string", "description": "ISO date of last study session." },
+        "starterSeeded": { "type": "boolean", "description": "Whether starter curriculum was added." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["displayName", "targetExams", "examDates", "dailyTargetHours", "breakMinutes", "onboardingDone", "darkThemeEnabled", "streakDays", "lastActiveDate", "starterSeeded", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject such as Physics, Chemistry, or Mathematics.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "colorHex", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Syllabus chapter with mastery status and spaced-repetition tracking.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "title": { "type": "string" },
+        "examTags": { "type": "array" },
+        "estimatedHours": { "type": "number" },
+        "completedHours": { "type": "number" },
+        "masteryStatus": { "type": "string", "enum": ["NOT_STARTED", "LEARNING", "NEEDS_REVISION", "UNDERSTOOD", "MASTERED"] },
+        "intervalDays": { "type": "integer" },
+        "nextRevisionDate": { "type": "string" },
+        "sortOrder": { "type": "integer" },
+        "starterData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "subjectName", "title", "examTags", "estimatedHours", "completedHours", "masteryStatus", "intervalDays", "nextRevisionDate", "sortOrder", "starterData", "createdAt", "updatedAt"]
+    },
+    "Formula": {
+      "title": "Formula",
+      "description": "Searchable formula card for Physics, Chemistry, and Mathematics.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "topic": { "type": "string" },
+        "title": { "type": "string" },
+        "expression": { "type": "string" },
+        "variables": { "type": "string" },
+        "units": { "type": "string" },
+        "relatedConcepts": { "type": "string" },
+        "exampleApplication": { "type": "string" },
+        "bookmarked": { "type": "boolean" },
+        "sourceLabel": { "type": "string" },
+        "nextRevisionDate": { "type": "string" },
+        "starterData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "subjectName", "chapterId", "chapterName", "topic", "title", "expression", "variables", "units", "relatedConcepts", "exampleApplication", "bookmarked", "sourceLabel", "nextRevisionDate", "starterData", "createdAt", "updatedAt"]
+    },
+    "StudyBlock": {
+      "title": "StudyBlock",
+      "description": "Scheduled study, revision, break, or mock-test block in the daily planner.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string" },
+        "startMinute": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "blockType": { "type": "string", "enum": ["STUDY", "BREAK", "MOCK_TEST", "REVISION"] },
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetGoal": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "startMinute", "durationMinutes", "blockType", "subjectId", "subjectName", "chapterId", "title", "targetGoal", "completed", "createdAt", "updatedAt"]
+    },
+    "PracticeTest": {
+      "title": "PracticeTest",
+      "description": "Completed practice test or mock examination result summary.",
+      "type": "object",
+      "properties": {
+        "examMode": { "type": "string", "enum": ["JEE_MAIN", "JEE_ADVANCED", "MHT_CET", "HSC_BOARD"] },
+        "title": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["FOUNDATION", "STANDARD", "CHALLENGING"] },
+        "questionType": { "type": "string", "enum": ["MCQ", "NUMERICAL", "MIXED"] },
+        "sourceType": { "type": "string", "enum": ["AI_GENERATED", "USER_ADDED", "VERIFIED"] },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "unattemptedCount": { "type": "integer" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracyPercent": { "type": "number" },
+        "timeSpentSeconds": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "topicSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examMode", "title", "subjectName", "chapterName", "difficulty", "questionType", "sourceType", "totalQuestions", "correctCount", "incorrectCount", "unattemptedCount", "score", "maxScore", "accuracyPercent", "timeSpentSeconds", "dateKey", "topicSummary", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Spaced-repetition flashcard for formulas, definitions, concepts, or mistakes.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "cardType": { "type": "string", "enum": ["FORMULA", "DEFINITION", "CONCEPT", "MISTAKE"] },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "nextReviewDate": { "type": "string" },
+        "starterData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "subjectName", "chapterName", "cardType", "front", "back", "easeFactor", "intervalDays", "repetitions", "nextReviewDate", "starterData", "createdAt", "updatedAt"]
+    },
+    "MistakeEntry": {
+      "title": "MistakeEntry",
+      "description": "Tracked exam or practice mistake with revision scheduling.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "chapterName": { "type": "string" },
+        "category": { "type": "string", "enum": ["INCORRECT", "GUESSED", "UNSOLVED", "CONCEPTUAL", "FORMULA"] },
+        "promptSummary": { "type": "string" },
+        "correctApproach": { "type": "string" },
+        "reflectionNote": { "type": "string" },
+        "nextRevisionDate": { "type": "string" },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "subjectName", "chapterName", "category", "promptSummary", "correctApproach", "reflectionNote", "nextRevisionDate", "resolved", "createdAt", "updatedAt"]
+    },
+    "AiThread": {
+      "title": "AiThread",
+      "description": "Conversation thread metadata for the AI Personal Tutor.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "explanationLevel": { "type": "string", "enum": ["BEGINNER", "HSC_BOARD", "JEE_MAIN", "JEE_ADVANCED"] },
+        "reasoningMode": { "type": "string", "enum": ["FAST", "STANDARD", "DEEP_THINK"] },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "explanationLevel", "reasoningMode", "messageCount", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Single message inside an AI Tutor conversation thread.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "text": { "type": "string" },
+        "attachmentLabel": { "type": "string" },
+        "groundingUrls": { "type": "array" },
+        "modelBadge": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "text", "attachmentLabel", "groundingUrls", "modelBadge", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Single main profile document per user."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "User-scoped academic subjects."
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "User-scoped syllabus chapters."
+    },
+    "/users/{userId}/formulas/{formulaId}": {
+      "schema": { "$ref": "#/entities/Formula" },
+      "description": "User-scoped searchable formula library."
+    },
+    "/users/{userId}/studyBlocks/{blockId}": {
+      "schema": { "$ref": "#/entities/StudyBlock" },
+      "description": "User-scoped daily study planner blocks."
+    },
+    "/users/{userId}/practiceTests/{testId}": {
+      "schema": { "$ref": "#/entities/PracticeTest" },
+      "description": "User-scoped practice test and mock exam attempts."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "User-scoped spaced-repetition flashcards."
+    },
+    "/users/{userId}/mistakes/{mistakeId}": {
+      "schema": { "$ref": "#/entities/MistakeEntry" },
+      "description": "User-scoped mistake notebook records."
+    },
+    "/users/{userId}/aiThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/AiThread" },
+      "description": "User-scoped AI Personal Tutor conversation threads."
+    },
+    "/users/{userId}/aiThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Messages belonging to a user's AI Tutor thread."
+    }
+  }
+}
